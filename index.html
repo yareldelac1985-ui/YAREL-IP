@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Obtener IP de un dominio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        input {
+            width: 300px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Buscar IP de un dominio</h2>
+
+    <label for="dominio">Dirección web:</label><br><br>
+    <input type="text" id="dominio" placeholder="ejemplo.com">
+    <button onclick="obtenerIP()">Buscar</button>
+
+    <div id="resultado"></div>
+
+    <script>
+        async function obtenerIP() {
+            let dominio = document.getElementById("dominio").value.trim();
+
+            dominio = dominio
+                .replace(/^https?:\/\//, "")
+                .split("/")[0];
+
+            const resultado = document.getElementById("resultado");
+            resultado.textContent = "Consultando...";
+
+            try {
+                const respuesta = await fetch(
+                    `https://dns.google/resolve?name=${dominio}&type=A`
+                );
+
+                const datos = await respuesta.json();
+
+                if (datos.Answer) {
+                    const ip = datos.Answer.find(r => r.type === 1)?.data;
+
+                    resultado.textContent = ip
+                        ? `IP: ${ip}`
+                        : "No se encontró una IP.";
+                } else {
+                    resultado.textContent = "Dominio no encontrado.";
+                }
+            } catch (error) {
+                resultado.textContent = "Error al consultar la IP.";
+            }
+        }
+    </script>
+
+</body>
+</html>
